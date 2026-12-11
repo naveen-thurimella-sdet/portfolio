@@ -126,4 +126,4 @@ export const education = {
   period: '2016 – 2020',
 }
 
-export const certifications = [{ name: 'Playwright | JavaScript', issuer: 'Udemy & LinkedIn Learning' }]
+export const certifications = [{ name: 'JavaScript | Playwright', issuer: 'Udemy & LinkedIn Learning' }]

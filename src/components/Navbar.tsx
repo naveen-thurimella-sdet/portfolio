@@ -6,7 +6,14 @@ import { useActiveSection, useTheme } from '../hooks'
 import { cn } from '../lib/cn'
 import { Kbd } from './ui/primitives'
 
-const ids = navItems.map((n) => n.id)
+// 'top' is the hero: when it is in view, no menu item is highlighted.
+const ids = ['top', ...navItems.map((n) => n.id)]
+
+function scrollToTop(e: React.MouseEvent) {
+  e.preventDefault()
+  window.scrollTo({ top: 0, behavior: 'smooth' })
+  history.replaceState(null, '', location.pathname + location.search)
+}
 
 export function Navbar({ onOpenPalette }: { onOpenPalette: () => void }) {
   const active = useActiveSection(ids)
@@ -15,7 +22,7 @@ export function Navbar({ onOpenPalette }: { onOpenPalette: () => void }) {
   return (
     <header className="fixed inset-x-0 top-3 z-40 flex justify-center px-3">
       <nav className="flex w-full max-w-5xl items-center gap-2 rounded-full border border-zinc-200/80 bg-white/75 p-1.5 pl-4 shadow-sm backdrop-blur-xl dark:border-zinc-800/80 dark:bg-zinc-950/70">
-        <a href="#top" className="mr-auto flex items-center gap-2 text-sm font-semibold tracking-tight">
+        <a href="#top" onClick={scrollToTop} aria-label="Back to top" className="mr-auto flex items-center gap-2 text-sm font-semibold tracking-tight">
           <span className="grid size-7 place-items-center rounded-full bg-accent-600 text-[11px] font-bold text-white">NT</span>
           <span className="hidden sm:inline">{profile.name}</span>
         </a>

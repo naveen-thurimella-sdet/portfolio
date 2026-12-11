@@ -31,7 +31,16 @@ export function useActiveSection(ids: string[]) {
       const el = document.getElementById(id)
       if (el) observer.observe(el)
     })
-    return () => observer.disconnect()
+    // The last section can be too short to reach the middle of the screen,
+    // so treat "scrolled to the bottom" as being on it.
+    const onScroll = () => {
+      if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) setActive(ids[ids.length - 1])
+    }
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => {
+      observer.disconnect()
+      window.removeEventListener('scroll', onScroll)
+    }
   }, [ids])
   return active
 }

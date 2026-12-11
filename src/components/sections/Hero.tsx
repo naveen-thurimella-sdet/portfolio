@@ -6,7 +6,7 @@ import { ButtonLink, LinkedInIcon } from '../ui/primitives'
 const terminalLines = [
   { t: '$ npx playwright test --project=ehr', c: 'text-zinc-400' },
   { t: 'Running end-to-end provider workflows in parallel', c: 'text-zinc-500' },
-  { t: '✓ patient registration → scheduling → visit', c: 'text-emerald-400' },
+  { t: '✓ patient intake → scheduling → visit', c: 'text-emerald-400' },
   { t: '✓ AI receptionist: book · reschedule · cancel', c: 'text-emerald-400' },
   { t: '✓ claims: eligibility → adjudication → payment', c: 'text-emerald-400' },
   { t: 'All workflows passed', c: 'text-accent-400' },
@@ -45,14 +45,14 @@ export function Hero({ onAsk }: { onAsk: () => void }) {
           <motion.h1 {...fade(0.08)} className="mt-6 text-4xl font-semibold tracking-tight text-balance sm:text-6xl">
             Hi, I'm {profile.firstName}.
             <span className="block bg-gradient-to-r from-zinc-500 to-zinc-400 bg-clip-text text-transparent dark:from-zinc-400 dark:to-zinc-600">
-              I make healthcare software release-ready.
+              I make healthcare software safe to ship.
             </span>
           </motion.h1>
 
           <motion.p {...fade(0.16)} className="mt-6 max-w-xl text-base leading-relaxed text-zinc-600 sm:text-lg dark:text-zinc-400">
             <strong className="font-medium text-zinc-900 dark:text-zinc-100">{profile.role}</strong> with 5+ years testing US healthcare
             products. I build <strong className="font-medium text-zinc-900 dark:text-zinc-100">Playwright + TypeScript</strong> frameworks
-            and test AI features end to end.
+            and validate end-to-end healthcare workflows and AI features.
           </motion.p>
 
           <motion.div {...fade(0.24)} className="mt-8 flex flex-wrap items-center gap-3">
