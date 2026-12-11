@@ -1,107 +1,149 @@
-// A small, offline "ask me" engine. It matches the question against topics
-// and answers only from profile.ts, so it never invents facts and needs no API key.
-import { certifications, education, experience, profile, projects, skillGroups } from '../data/profile'
+// A small, offline "ask me" engine for recruiters. Every answer is written from
+// profile.ts in plain language, so it never invents facts and needs no API key.
+import { certifications, education, experience, profile } from '../data/profile'
 
-type Topic = { id: string; keywords: string[]; answer: () => string }
+type Topic = { id: string; question?: string; keywords: string[]; answer: () => string }
 
+const name = profile.firstName
 const [current, previous] = experience
 
-const topics: Topic[] = [
+/** The 10 questions recruiters ask most. Shown as one-tap buttons in the chat. */
+const faqs: Topic[] = [
   {
-    id: 'summary',
-    keywords: ['who', 'about', 'summary', 'introduce', 'yourself', 'tell me', 'overview', 'background'],
-    answer: () => `${profile.summary}`,
+    id: 'about',
+    question: `Who is ${name}?`,
+    keywords: ['who', 'about', 'introduce', 'yourself', 'tell me', 'overview', 'background', 'summary'],
+    answer: () =>
+      `${name} is a ${profile.role} with 5+ years of experience. ${name} makes sure healthcare software works correctly before it reaches users, mainly by building automated tests.`,
   },
   {
-    id: 'playwright',
-    keywords: ['playwright', 'framework', 'pom', 'page object', 'fixture', 'parallel', 'typescript', 'javascript', 'automation'],
+    id: 'years',
+    question: 'How many years of experience?',
+    keywords: ['years', 'how long', 'experience', 'senior', 'seniority'],
+    answer: () => `5+ years in software testing (QA), all of it on US healthcare products.`,
+  },
+  {
+    id: 'current',
+    question: `Where is ${name} working now?`,
+    keywords: ['current', 'now', 'company', 'companies', 'employer', 'job', 'working', 'edvak', 'inovalon', 'previous', 'role'],
     answer: () =>
-      `Playwright + TypeScript is ${profile.firstName}'s core stack. At ${current.company}, ${profile.firstName} set up the framework from scratch with the Page Object Model, fixtures, reusable utilities, test data handling and parallel execution. At ${previous.company}, the work was developing and maintaining Playwright automation for critical claims workflows and running it in Azure DevOps CI/CD.`,
+      `${current.role} at ${current.company} (since ${current.period.split(' – ')[0]}). Before that, ${previous.role} at ${previous.company} (${previous.period}).`,
+  },
+  {
+    id: 'skills',
+    question: 'What are the key skills?',
+    keywords: ['skill', 'skills', 'stack', 'tools', 'tech', 'technologies', 'good at', 'strengths'],
+    answer: () =>
+      `Test automation with Playwright and TypeScript, API testing (Postman, Swagger), database checks (SQL), CI/CD pipelines, and AI tools like Claude and GitHub Copilot.`,
+  },
+  {
+    id: 'industry',
+    question: `Which industry does ${name} know best?`,
+    keywords: ['industry', 'domain', 'healthcare', 'ehr', 'emr', 'claims', 'insurance', 'patient', 'medical', 'hipaa'],
+    answer: () =>
+      `US healthcare: electronic health records (EHR) used by clinics, patient portals, and insurance claims processing.`,
   },
   {
     id: 'ai',
-    keywords: ['ai', 'artificial', 'llm', 'receptionist', 'darwin', 'speech', 'machine learning', 'claude', 'copilot', 'mcp', 'playwright mcp', 'genai'],
+    question: `Has ${name} worked with AI?`,
+    keywords: ['ai', 'artificial', 'llm', 'genai', 'claude', 'copilot', 'mcp', 'playwright mcp', 'receptionist', 'darwin', 'speech'],
     answer: () =>
-      `${profile.firstName} tests AI features in production healthcare software: the AI Receptionist (patient conversations, booking, rescheduling, cancellations and AI-driven responses across scenarios) and the EHR's Darwin AI speech-to-text clinical documentation for in-office and telemedicine visits. Day to day, ${profile.firstName} also works with AI tools: Claude, GitHub Copilot and Playwright MCP.`,
+      `Yes. ${name} tests AI features, such as an AI receptionist that books appointments and an AI that turns a doctor's speech into notes. ${name} also uses AI tools (Claude, GitHub Copilot, Playwright MCP) in daily work.`,
+  },
+  {
+    id: 'why',
+    question: `Why should we hire ${name}?`,
+    keywords: ['why', 'hire', 'stand out', 'unique', 'value', 'fit', 'best'],
+    answer: () =>
+      `${name} built the current company's test automation from scratch, knows US healthcare well, and tests the whole product: screens, APIs and data. That means problems are caught before customers see them.`,
+  },
+  {
+    id: 'open',
+    question: `Is ${name} open to new roles?`,
+    keywords: ['open', 'looking', 'available', 'availability', 'opportunit', 'notice', 'join', 'switch', 'start', 'when'],
+    answer: () => {
+      const status = profile.openToWork ? `Yes, ${name} is open to new opportunities.` : `${name} isn't actively looking right now, but is happy to talk.`
+      const notice = profile.noticePeriod
+        ? ` Notice period: ${profile.noticePeriod}.`
+        : ` For notice period and start date, please confirm with ${name} at ${profile.email}.`
+      return status + notice
+    },
+  },
+  {
+    id: 'location',
+    question: `Where is ${name} based?`,
+    keywords: ['where', 'location', 'based', 'city', 'remote', 'relocat', 'hybrid', 'onsite', 'office', 'hyderabad'],
+    answer: () =>
+      `${profile.location}.` +
+      (profile.relocation ? ` ${profile.relocation}.` : ` For remote, hybrid or relocation, please confirm with ${name} directly.`),
+  },
+  {
+    id: 'contact',
+    question: `How can I contact ${name}?`,
+    keywords: ['contact', 'touch', 'connect', 'email', 'phone', 'call', 'whatsapp', 'linkedin', 'reach', 'resume', 'cv', 'interview'],
+    answer: () =>
+      `Email ${profile.email} or call / WhatsApp ${profile.phone}. The resume, LinkedIn and WhatsApp buttons are also on this page.`,
+  },
+]
+
+/** Extra topics for typed questions. Same plain-language style. */
+const more: Topic[] = [
+  {
+    id: 'playwright',
+    keywords: ['playwright', 'automation', 'framework', 'typescript', 'javascript', 'selenium', 'pom'],
+    answer: () =>
+      `Playwright (with TypeScript) is ${name}'s main testing tool. At ${current.company}, ${name} built the whole test automation setup from scratch.`,
   },
   {
     id: 'api',
-    keywords: ['api', 'postman', 'swagger', 'openapi', 'rest', 'backend', 'service'],
-    answer: () =>
-      `At ${previous.company}, ${profile.firstName} tested claims, provider, eligibility and payment APIs in Postman, checking request/response data and business rules. Tooling includes Postman and Swagger / OpenAPI.`,
+    keywords: ['api', 'apis', 'postman', 'swagger', 'openapi', 'rest', 'backend'],
+    answer: () => `Yes. ${name} tests APIs (how systems talk to each other) using Postman and Swagger.`,
   },
   {
     id: 'sql',
     keywords: ['sql', 'database', 'snowflake', 'databricks', 'data'],
-    answer: () =>
-      `${profile.firstName} validates backend data with SQL in Snowflake: claims, provider, patient and transaction records across systems. At ${current.company} that extends to checking data consistency between EHR modules. Data tooling also includes Databricks.`,
+    answer: () => `Yes. ${name} uses SQL to check data in databases such as Snowflake and Databricks.`,
   },
   {
     id: 'cicd',
-    keywords: ['ci', 'cd', 'pipeline', 'azure', 'devops', 'docker', 'aws', 'browserstack', 'cloud', 'jenkins', 'github actions', 'actions', 'kubernetes', 'k8s', 'git'],
+    keywords: ['ci', 'cd', 'pipeline', 'devops', 'jenkins', 'github actions', 'azure', 'docker', 'kubernetes', 'k8s', 'aws', 'cloud', 'git'],
     answer: () =>
-      `${profile.firstName} has integrated automated runs into Azure DevOps CI/CD pipelines and analysed Playwright reports, screenshots and failures. CI/CD and DevOps tooling also includes GitHub Actions, Jenkins, Git, Docker, Kubernetes, AWS and BrowserStack.`,
+      `Yes. ${name} runs automated tests in CI/CD pipelines (GitHub Actions, Jenkins, Azure DevOps) and works with Docker, Kubernetes and AWS.`,
   },
   {
     id: 'performance',
-    keywords: ['performance', 'load', 'k6', 'stress', 'monitoring', 'observability', 'datadog', 'pagerduty', 'incident', 'alert'],
-    answer: () =>
-      `For performance and reliability, ${profile.firstName}'s toolkit includes k6 for load testing, Datadog for monitoring and PagerDuty for incident alerting.`,
-  },
-  {
-    id: 'healthcare',
-    keywords: ['healthcare', 'domain', 'ehr', 'emr', 'claims', 'insurance', 'patient', 'hipaa', 'medical', 'eligibility'],
-    answer: () =>
-      `All of ${profile.firstName}'s 5+ years are in US healthcare: an EHR (patients, appointments, clinical documentation, billing, telemedicine), a patient portal (eCareHub), and an enterprise claims platform covering eligibility, submission, adjudication, denials and reimbursement.`,
-  },
-  {
-    id: 'experience',
-    keywords: ['experience', 'years', 'work', 'job', 'company', 'companies', 'career', 'edvak', 'inovalon', 'role'],
-    answer: () =>
-      `5+ years in QA. Currently ${current.role} at ${current.company} (${current.period}). Before that, ${previous.role} at ${previous.company} (${previous.period}).`,
-  },
-  {
-    id: 'projects',
-    keywords: ['project', 'projects', 'product', 'built', 'portal', 'ecarehub'],
-    answer: () => `Recent projects: ${projects.map((p) => p.name).join(', ')}. Scroll to the Projects section for details.`,
-  },
-  {
-    id: 'skills',
-    keywords: ['skill', 'skills', 'stack', 'tools', 'tech', 'technologies', 'know'],
-    answer: () => `Main skills: ${skillGroups.flatMap((g) => g.items.slice(0, 3)).join(', ')}.`,
+    keywords: ['performance', 'load', 'k6', 'stress', 'monitoring', 'datadog', 'pagerduty'],
+    answer: () => `${name}'s toolkit includes k6 for load testing, plus Datadog and PagerDuty for monitoring.`,
   },
   {
     id: 'education',
-    keywords: ['education', 'degree', 'college', 'study', 'certification', 'certified', 'course', 'udemy'],
+    keywords: ['education', 'degree', 'college', 'study', 'studied', 'qualification', 'certification', 'certified', 'course'],
     answer: () =>
-      `${education.degree}, ${education.school} (${education.period}). Certification: ${certifications.map((c) => `${c.name} (${c.issuer})`).join(', ')}.`,
+      `${education.degree} from ${education.school} (${education.period}), plus a ${certifications.map((c) => c.name.replace(' | ', ' & ')).join(', ')} certification.`,
   },
   {
-    id: 'contact',
-    keywords: ['contact', 'touch', 'connect', 'whatsapp', 'github', 'email', 'phone', 'reach', 'hire', 'available', 'availability', 'call', 'linkedin', 'interview', 'notice'],
-    answer: () =>
-      `The quickest way is email: ${profile.email}${profile.phone ? `, or phone / WhatsApp ${profile.phone}` : ''}.${profile.linkedin ? ` You can also connect on LinkedIn: ${profile.linkedin}.` : ''} ${profile.firstName} is based in ${profile.location}.`,
+    id: 'salary',
+    keywords: ['salary', 'ctc', 'compensation', 'pay', 'package', 'expected', 'expectation', 'lpa', 'rate'],
+    answer: () => `Please discuss salary directly with ${name} at ${profile.email}.`,
   },
   {
-    id: 'location',
-    keywords: ['where', 'location', 'based', 'city', 'remote', 'relocate', 'hyderabad'],
-    answer: () =>
-      `${profile.firstName} is based in ${profile.location}. For questions about remote work or relocation, email ${profile.email}.`,
+    id: 'projects',
+    keywords: ['project', 'projects', 'product', 'products', 'portal', 'ecarehub'],
+    answer: () => `An EHR used by US clinics, a patient portal (eCareHub), and an insurance claims platform.`,
   },
 ]
 
-export const suggestions = [
-  `What is ${profile.firstName}'s Playwright experience?`,
-  'Which AI features have been tested?',
-  'Which healthcare domains are covered?',
-  'How can I get in touch?',
-]
+const topics = [...faqs, ...more]
 
-// Broad words that appear in many questions ("Swagger experience?") count for little,
-// so a specific tool or topic name wins.
-const GENERIC = new Set(['experience', 'work', 'know', 'skill', 'skills', 'tools', 'tech', 'about', 'tell me', 'data'])
+export const suggestions = faqs.map((f) => f.question!)
+
+// Broad words that appear in many questions count for little, so a specific topic wins.
+const GENERIC = new Set(['experience', 'work', 'know', 'skill', 'skills', 'tools', 'tech', 'about', 'tell me', 'data', 'now', 'when', 'best', 'open'])
 
 export function ask(question: string): string {
+  const exact = faqs.find((f) => f.question === question.trim())
+  if (exact) return exact.answer()
+
   const q = ` ${question.toLowerCase().replace(/[^a-z0-9+ ]/g, ' ')} `
   let best: { topic: Topic; score: number } | null = null
   for (const topic of topics) {
@@ -109,5 +151,5 @@ export function ask(question: string): string {
     if (score > 0 && (!best || score > best.score)) best = { topic, score }
   }
   if (best) return best.topic.answer()
-  return `I can only answer from ${profile.firstName}'s profile. Try asking about Playwright, AI testing, healthcare domain, experience, skills or how to get in touch.`
+  return `I can answer questions about ${name}'s experience, skills, availability and contact details. Try one of the questions below.`
 }
