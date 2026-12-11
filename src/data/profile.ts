@@ -12,8 +12,8 @@ export const profile = {
   linkedin: 'https://www.linkedin.com/in/naveen-thurimella/',
   github: 'https://github.com/naveen-thurimella-sdet',
   whatsapp: '919700441187',
-  photo: '/naveen.jpg',
-  resume: '/Naveen_Thurimella_Resume.pdf',
+  photo: `${import.meta.env.BASE_URL}naveen.jpg`,
+  resume: `${import.meta.env.BASE_URL}Naveen_Thurimella_Resume.pdf`,
   openToWork: true,
   summary:
     'Automation Test Engineer with 5+ years of QA experience in US healthcare software. I build Playwright + TypeScript frameworks from scratch and use them to keep EHR, patient portal and claims workflows reliable from release to release.',
