@@ -9,8 +9,9 @@ export const profile = {
   location: 'Hyderabad, India',
   email: 'naveen.qa1998@gmail.com',
   phone: '+91 97004 41187',
-  // Add your full LinkedIn profile URL here, e.g. https://www.linkedin.com/in/your-handle
-  linkedin: '',
+  linkedin: 'https://www.linkedin.com/in/naveen-thurimella/',
+  github: 'https://github.com/naveen-thurimella-sdet',
+  whatsapp: '919700441187',
   photo: '/naveen.jpg',
   resume: '/Naveen_Thurimella_Resume.pdf',
   openToWork: true,
@@ -127,3 +128,16 @@ export const education = {
 }
 
 export const certifications = [{ name: 'JavaScript | Playwright', issuer: 'Udemy & LinkedIn Learning' }]
+
+/** Social links shown as icons in the footer. Entries with an empty URL are hidden. */
+export const socials = [
+  { id: 'linkedin', label: 'LinkedIn', href: profile.linkedin },
+  { id: 'github', label: 'GitHub', href: profile.github },
+  {
+    id: 'whatsapp',
+    label: 'WhatsApp',
+    href: profile.whatsapp
+      ? `https://wa.me/${profile.whatsapp}?text=${encodeURIComponent(`Hi ${profile.firstName}, I came across your portfolio and would like to connect.`)}`
+      : '',
+  },
+] as const

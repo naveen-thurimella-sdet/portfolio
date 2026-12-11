@@ -5,7 +5,7 @@ import { ButtonLink, LinkedInIcon } from '../ui/primitives'
 
 const terminalLines = [
   { t: '$ npx playwright test --project=ehr', c: 'text-zinc-400' },
-  { t: 'Running end-to-end provider workflows in parallel', c: 'text-zinc-500' },
+  { t: 'Running end-to-end healthcare workflows in parallel', c: 'text-zinc-500' },
   { t: '✓ patient intake → scheduling → visit', c: 'text-emerald-400' },
   { t: '✓ AI receptionist: book · reschedule · cancel', c: 'text-emerald-400' },
   { t: '✓ claims: eligibility → adjudication → payment', c: 'text-emerald-400' },
