@@ -30,15 +30,43 @@ export const stats = [
   { value: 'AI', label: 'Receptionist & speech-to-text tested' },
 ] as const
 
-export type SkillGroup = { title: string; icon: 'code' | 'api' | 'database' | 'cloud' | 'workflow' | 'sparkles'; items: string[] }
+export type SkillGroup = {
+  title: string
+  icon: 'code' | 'database' | 'cloud' | 'gauge' | 'workflow' | 'sparkles'
+  items: string[]
+}
 
 export const skillGroups: SkillGroup[] = [
-  { title: 'Test Automation', icon: 'code', items: ['Playwright', 'TypeScript', 'JavaScript', 'Page Object Model', 'Fixtures', 'Parallel execution'] },
-  { title: 'API Testing', icon: 'api', items: ['Postman', 'REST APIs', 'Request / response validation', 'Business-rule checks'] },
-  { title: 'Data Validation', icon: 'database', items: ['SQL', 'Snowflake', 'Backend data verification'] },
-  { title: 'CI/CD & Cloud', icon: 'cloud', items: ['Azure DevOps', 'Docker', 'AWS', 'BrowserStack', 'Git'] },
-  { title: 'Process & Tools', icon: 'workflow', items: ['Jira', 'VS Code', 'Functional', 'Regression', 'Integration', 'End-to-end'] },
-  { title: 'AI Testing', icon: 'sparkles', items: ['AI Receptionist flows', 'Speech-to-text documentation (Darwin AI)', 'AI response validation'] },
+  {
+    title: 'Test Automation',
+    icon: 'code',
+    items: ['Playwright', 'TypeScript', 'JavaScript', 'Page Object Model', 'Fixtures', 'Parallel execution', 'BrowserStack'],
+  },
+  {
+    title: 'API & Data',
+    icon: 'database',
+    items: ['Postman', 'Swagger / OpenAPI', 'REST APIs', 'SQL', 'Snowflake', 'Databricks'],
+  },
+  {
+    title: 'CI/CD & DevOps',
+    icon: 'cloud',
+    items: ['Git', 'GitHub Actions', 'Jenkins', 'Azure DevOps', 'Docker', 'Kubernetes', 'AWS'],
+  },
+  {
+    title: 'Performance & Monitoring',
+    icon: 'gauge',
+    items: ['k6 load testing', 'Datadog', 'PagerDuty'],
+  },
+  {
+    title: 'AI-Assisted QA',
+    icon: 'sparkles',
+    items: ['Claude', 'GitHub Copilot', 'Playwright MCP', 'AI Receptionist testing', 'Speech-to-text (Darwin AI)', 'AI response validation'],
+  },
+  {
+    title: 'Testing & Process',
+    icon: 'workflow',
+    items: ['Functional', 'Regression', 'Integration', 'End-to-end', 'Jira', 'VS Code'],
+  },
 ]
 
 export type Experience = {

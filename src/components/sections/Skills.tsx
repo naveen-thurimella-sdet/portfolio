@@ -1,12 +1,12 @@
-import { Cloud, Code2, Database, Sparkles, Webhook, Workflow } from 'lucide-react'
+import { Cloud, Code2, Database, Gauge, Sparkles, Workflow } from 'lucide-react'
 import { skillGroups, type SkillGroup } from '../../data/profile'
 import { Badge, Card, Reveal, Section } from '../ui/primitives'
 
 const icons: Record<SkillGroup['icon'], typeof Code2> = {
   code: Code2,
-  api: Webhook,
   database: Database,
   cloud: Cloud,
+  gauge: Gauge,
   workflow: Workflow,
   sparkles: Sparkles,
 }
